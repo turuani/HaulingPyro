@@ -1,0 +1,150 @@
+:root {
+  --fond: #0d1117;
+  --panneau: #161b22;
+  --bord: #30363d;
+  --texte: #e6edf3;
+  --discret: #8b949e;
+  --vert: #2ea043;
+  --vert-clair: #3fb950;
+  --rouge: #da3633;
+  --rouge-clair: #f85149;
+  --bleu: #1f6feb;
+  --bleu-clair: #58a6ff;
+  --route: #f0b429;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+header, main, footer { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+header { padding-top: 18px; }
+h1 { margin: 0; font-size: 26px; letter-spacing: .02em; }
+h2 { font-size: 19px; margin: 28px 0 10px; }
+.sous-titre { margin: 4px 0 14px; color: var(--discret); }
+a { color: var(--bleu-clair); }
+
+button {
+  font: inherit;
+  color: var(--texte);
+  background: var(--panneau);
+  border: 1px solid var(--bord);
+  border-radius: 6px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--discret); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--bleu-clair); outline-offset: 2px; }
+
+.barre { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.priorite { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-left: auto; }
+.priorite .bout { font-size: 13px; color: var(--discret); }
+.priorite input { width: 180px; accent-color: var(--route); }
+.priorite output { min-width: 16em; font-size: 13px; }
+
+.aide { color: var(--discret); font-size: 13px; margin: 10px 0; }
+
+.pastille {
+  display: inline-block;
+  padding: 0 7px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  line-height: 19px;
+}
+.pastille.p { background: var(--vert); }
+.pastille.d { background: var(--rouge); }
+
+/* Colonnes */
+#colonnes { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; align-items: flex-start; }
+.colonne {
+  flex: 0 0 186px;
+  background: var(--panneau);
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  padding: 6px;
+}
+.colonne.depart { flex-basis: 186px; }
+.entete { display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 4px 4px; }
+.entete .titre { font-weight: 700; }
+.colonne.depart .titre { color: var(--bleu-clair); }
+.entete button { padding: 0 7px; line-height: 20px; font-size: 13px; color: var(--discret); }
+.entete button:hover { color: var(--rouge-clair); border-color: var(--rouge-clair); }
+
+.groupe { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--discret); margin: 8px 4px 2px; height: 15px; white-space: nowrap; }
+.station {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+  text-align: left;
+  margin: 2px 0;
+  padding: 3px 7px;
+  border-radius: 5px;
+  border-color: transparent;
+  background: transparent;
+  font-size: 13px;
+  height: 26px;
+  white-space: nowrap;
+}
+.station .nom { overflow: hidden; text-overflow: ellipsis; }
+.station .lieu { font-size: 11px; color: var(--discret); }
+.station:hover { background: #21262d; }
+.station.p { background: var(--vert); color: #fff; }
+.station.d { background: var(--rouge); color: #fff; }
+.station.s { background: var(--bleu); color: #fff; }
+.station.p .lieu, .station.d .lieu, .station.s .lieu { color: #ffffffcc; }
+
+/* Itinéraire */
+#resume { margin: 0 0 8px; }
+#resume .total { font-weight: 700; }
+#etapes { list-style: none; margin: 0; padding: 0; max-width: 760px; }
+#etapes li {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--bord);
+}
+#etapes li.depart { color: var(--bleu-clair); }
+#etapes .num {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--route); color: #111; font-weight: 700; font-size: 13px;
+}
+#etapes li.depart .num { background: var(--bleu); color: #fff; }
+#etapes .st { font-weight: 600; }
+#etapes .lieu { color: var(--discret); font-size: 12px; margin-left: 6px; font-weight: 400; }
+#etapes .quetes { display: inline-flex; gap: 4px; margin-left: 10px; flex-wrap: wrap; vertical-align: middle; }
+#etapes .km { text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--discret); white-space: nowrap; }
+#etapes .km b { color: var(--texte); font-weight: 600; }
+#avertissements { color: #d29922; font-size: 13px; padding-left: 18px; }
+
+/* Carte */
+#section-carte { margin-bottom: 20px; }
+#carte { display: block; width: 100%; max-width: 860px; height: auto; background: radial-gradient(circle at center, #1a1f2b 0, var(--fond) 70%); border: 1px solid var(--bord); border-radius: 8px; }
+#carte .orbite { fill: none; stroke: #30363d; stroke-width: 1; }
+#carte .planete { fill: #6e7681; }
+#carte .nom-planete { fill: #8b949e; font-size: 12px; font-style: italic; }
+#carte .st-pt { fill: #484f58; stroke: #0d1117; stroke-width: 1.5; }
+#carte .st-pt.utile { stroke: #e6edf3; stroke-width: 1.5; }
+#carte .nom-st { fill: #8b949e; font-size: 12.5px; paint-order: stroke; stroke: #0d1117; stroke-width: 3px; stroke-linejoin: round; }
+#carte .nom-st.utile { fill: var(--texte); font-weight: 600; }
+#carte .depart-anneau { fill: none; stroke: var(--bleu-clair); stroke-width: 2.5; }
+#carte .trajet { fill: none; stroke: var(--route); stroke-width: 2; }
+#carte .badge circle { fill: var(--route); }
+#carte .badge text { fill: #111; font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+#carte .badge rect { fill: var(--route); }
+#carte .etoile { fill: #ff9d3b; }
+
+.note { color: var(--discret); font-size: 12.5px; max-width: 860px; }
+footer { color: var(--discret); font-size: 12.5px; padding-bottom: 24px; border-top: 1px solid var(--bord); padding-top: 10px; margin-top: 10px; }

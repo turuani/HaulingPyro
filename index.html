@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Hauling Pyro – itinéraire de missions de transport</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Hauling Pyro</h1>
+  <p class="sous-titre">Itinéraire optimal pour mener plusieurs missions de transport à la fois dans le système Pyro (Star Citizen).</p>
+</header>
+
+<main>
+  <section id="saisie">
+    <div class="barre">
+      <button type="button" id="ajouter">+ Ajouter une quête</button>
+      <button type="button" id="effacer" class="secondaire">Tout effacer</button>
+      <div class="priorite">
+        <span class="bout">Priorité distance</span>
+        <input type="range" id="prio" min="0" max="8" step="1" aria-label="Priorité entre distance et nombre d'arrêts">
+        <span class="bout">Priorité nombre d'arrêts</span>
+        <output id="prio-texte" for="prio"></output>
+      </div>
+    </div>
+    <p class="aide">Clic sur une station d'une quête : <span class="pastille p">collecte</span> puis <span class="pastille d">livraison</span> puis rien.
+      Départ : la station où l'on se trouve (aucune = départ libre).</p>
+    <div id="colonnes"></div>
+  </section>
+
+  <section id="resultat">
+    <h2>Itinéraire</h2>
+    <p id="resume"></p>
+    <ol id="etapes"></ol>
+    <ul id="avertissements"></ul>
+  </section>
+
+  <section id="section-carte">
+    <h2>Carte de Pyro</h2>
+    <svg id="carte" viewBox="-430 -430 860 860" role="img" aria-label="Carte simplifiée du système Pyro avec l'itinéraire"></svg>
+    <p class="note">Carte schématique : les angles autour de l'étoile sont respectés, les distances à l'étoile sont compressées,
+      et les stations sont placées seulement dans la zone de leur planète. Les distances de la liste sont les vraies (en Gm, en ligne droite).</p>
+  </section>
+</main>
+
+<footer>
+  Distances : relevés en jeu des joueurs, publiés par <a href="https://uexcorp.space/">UEX Corp</a>, positions recalculées dans un plan
+  (<span id="date-donnees"></span>). Page non officielle, sans lien avec Cloud Imperium Games.
+</footer>
+
+<script src="stations.js"></script>
+<script src="solver.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
