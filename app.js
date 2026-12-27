@@ -2,7 +2,8 @@
 "use strict";
 (function () {
   // ---- Réglages ----
-  // Orientation de la carte : à ajuster pour qu'elle ressemble à la carte du jeu.
+  // Orientation de la carte. Les données sont déjà orientées comme la carte du jeu (angles = coordonnées
+  // polaires affichées en jeu) : ne changer ceci que pour une vue différente de celle du jeu.
   const ORIENTATION = { rotationDeg: 0, mirror: false };
   // Curseur : coût d'un arrêt en Gm, de « priorité distance » à « priorité nombre d'arrêts »
   const PRIO = [0, 2, 5, 10, 20, 40, 80, 150, Infinity];

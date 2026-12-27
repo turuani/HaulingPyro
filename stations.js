@@ -9,36 +9,36 @@ const PYRO = {
    "id": "pyro1",
    "name": "Pyro I",
    "designation": "Pyro I",
-   "x": 7.06,
-   "y": -4.06
+   "x": -7.79,
+   "y": -2.39
   },
   {
    "id": "monox",
    "name": "Monox",
    "designation": "Pyro II",
-   "x": 2.13,
-   "y": 10.55
+   "x": 6.26,
+   "y": -8.75
   },
   {
    "id": "bloom",
    "name": "Bloom",
    "designation": "Pyro III",
-   "x": 5.37,
-   "y": -16.94
+   "x": -16.04,
+   "y": 7.63
   },
   {
    "id": "pyro5",
    "name": "Pyro V",
    "designation": "Pyro V",
-   "x": 33.88,
-   "y": 26.41
+   "x": -3.82,
+   "y": -42.79
   },
   {
    "id": "terminus",
    "name": "Terminus",
    "designation": "Pyro VI",
-   "x": -2.57,
-   "y": -68.23
+   "x": -48.13,
+   "y": 48.44
   }
  ],
  "stations": [
@@ -47,104 +47,104 @@ const PYRO = {
    "name": "Checkmate",
    "planet": "monox",
    "where": "L4",
-   "x": -6.51,
-   "y": 8.53
+   "x": 10.68,
+   "y": -1.06
   },
   {
    "id": "starlight",
    "name": "Starlight Service Station",
    "planet": "bloom",
    "where": "L1",
-   "x": 4.98,
-   "y": -15.09
+   "x": -14.43,
+   "y": 6.66
   },
   {
    "id": "orbituary",
    "name": "Orbituary",
    "planet": "bloom",
    "where": "orbite",
-   "x": 5.37,
-   "y": -16.94
+   "x": -16.04,
+   "y": 7.63
   },
   {
    "id": "patchcity",
    "name": "Patch City",
    "planet": "bloom",
    "where": "L3",
-   "x": -2.37,
-   "y": 17.81
+   "x": 14.64,
+   "y": -10.42
   },
   {
    "id": "gaslight",
    "name": "Gaslight",
    "planet": "pyro5",
    "where": "L2",
-   "x": 37.24,
-   "y": 29.12
+   "x": -4.13,
+   "y": -47.09
   },
   {
    "id": "rods",
    "name": "Rod's Fuel 'N Supplies",
    "planet": "pyro5",
    "where": "L4",
-   "x": -20.29,
-   "y": 37.97
+   "x": 41.6,
+   "y": -11.08
   },
   {
    "id": "ratsnest",
    "name": "Rat's Nest",
    "planet": "pyro5",
    "where": "L5",
-   "x": 34.03,
-   "y": -25.87
+   "x": -42.13,
+   "y": -7.22
   },
   {
    "id": "nyxgw",
    "name": "Nyx Gateway",
    "planet": null,
    "where": "passerelle",
-   "x": 50.43,
-   "y": -1.04
+   "x": -35.17,
+   "y": -36.15
   },
   {
    "id": "stantongw",
    "name": "Stanton Gateway",
    "planet": null,
    "where": "passerelle",
-   "x": -53.1,
-   "y": -2.63
+   "x": 34.31,
+   "y": 40.62
   },
   {
    "id": "ruin",
    "name": "Ruin Station",
    "planet": "terminus",
    "where": "orbite",
-   "x": -2.57,
-   "y": -68.23
+   "x": -48.13,
+   "y": 48.44
   },
   {
    "id": "endgame",
    "name": "Endgame",
    "planet": "terminus",
    "where": "L3",
-   "x": -3.34,
-   "y": 68.36
+   "x": 52.25,
+   "y": -44.21
   },
   {
    "id": "dudley",
    "name": "Dudley & Daughters",
    "planet": "terminus",
    "where": "L4",
-   "x": 63.14,
-   "y": -25.9
+   "x": -62.02,
+   "y": -28.48
   },
   {
    "id": "megumi",
    "name": "Megumi Refueling",
    "planet": "terminus",
    "where": "L5",
-   "x": -64.96,
-   "y": -20.97
+   "x": 29.0,
+   "y": 61.8
   }
  ]
 };
