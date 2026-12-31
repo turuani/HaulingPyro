@@ -19,6 +19,7 @@
     <div class="barre">
       <button type="button" id="ajouter">+ Ajouter une quête</button>
       <button type="button" id="effacer" class="secondaire">Tout effacer</button>
+      <label class="option" id="option-sol"><input type="checkbox" id="avant-postes"> Avant-postes</label>
       <div class="priorite">
         <span class="bout">Priorité distance</span>
         <input type="range" id="prio" min="0" max="8" step="1" aria-label="Priorité entre distance et nombre d'arrêts">
@@ -27,7 +28,8 @@
       </div>
     </div>
     <p class="aide">Clic sur une station d'une quête : <span class="pastille p">collecte</span> puis <span class="pastille d">livraison</span> puis rien.
-      Départ : la station où l'on se trouve (aucune = départ libre).</p>
+      Départ : la station où l'on se trouve (aucune = départ libre).
+      La case « Avant-postes » ajoute les lieux au sol des planètes et des lunes.</p>
     <div id="colonnes"></div>
   </section>
 
@@ -42,13 +44,14 @@
     <h2>Carte de Pyro</h2>
     <svg id="carte" viewBox="-430 -430 860 860" role="img" aria-label="Carte simplifiée du système Pyro avec l'itinéraire"></svg>
     <p class="note">Carte schématique : les angles autour de l'étoile sont respectés, les distances à l'étoile sont compressées,
-      et les stations sont placées seulement dans la zone de leur planète. Les distances de la liste sont les vraies (en Gm, en ligne droite).</p>
+      et les stations sont placées seulement dans la zone de leur planète. Pyro IV, grosse lune de Pyro V, est dessinée à côté d'elle ;
+      un avant-poste n'apparaît que s'il fait partie de l'itinéraire. Les distances de la liste sont les vraies (en Gm, en ligne droite).</p>
   </section>
 </main>
 
 <footer>
   Distances : relevés en jeu des joueurs, publiés par <a href="https://uexcorp.space/">UEX Corp</a>, positions recalculées dans un plan
-  (<span id="date-donnees"></span>). Page non officielle, sans lien avec Cloud Imperium Games.
+  (<span id="date-donnees"></span>) ; avant-postes à la position de leur planète. Page non officielle, sans lien avec Cloud Imperium Games.
 </footer>
 
 <script src="stations.js"></script>

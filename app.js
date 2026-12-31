@@ -15,8 +15,9 @@
   const plParId = new Map(PYRO.planets.map(p => [p.id, p]));
   const rayon = o => Math.hypot(o.x, o.y);
 
-  // ---- Groupes de stations, de l'étoile vers l'extérieur ----
-  const ORDRE_LIEU = { orbite: 0, L1: 1, L2: 2, L3: 3, L4: 4, L5: 5, passerelle: 6 };
+  // ---- Groupes de stations, de l'étoile vers l'extérieur (avant-postes au sol en fin de groupe) ----
+  const ORDRE_LIEU = { orbite: 0, L1: 1, L2: 2, L3: 3, L4: 4, L5: 5, passerelle: 6, sol: 7 };
+  const estSol = id => stParId.get(id)?.where === "sol";
   const GROUPES = (() => {
     const g = new Map();
     for (const s of ST) {
@@ -29,7 +30,7 @@
       return {
         titre: !p ? "Points de saut" : p.name === p.designation ? p.name : `${p.name} (${p.designation})`,
         r: p ? rayon(p) : Math.min(...sts.map(rayon)),
-        stations: sts.sort((a, b) => ORDRE_LIEU[a.where] - ORDRE_LIEU[b.where] || rayon(a) - rayon(b)),
+        stations: sts.sort((a, b) => ORDRE_LIEU[a.where] - ORDRE_LIEU[b.where] || rayon(a) - rayon(b) || a.name.localeCompare(b.name)),
       };
     });
     return liste.sort((a, b) => a.r - b.r);
@@ -39,14 +40,17 @@
     const p = plParId.get(s.planet);
     if (s.where === "passerelle") return "point de saut";
     if (s.where === "orbite") return `orbite de ${p.name}`;
+    if (s.where === "sol") return s.moon ? `avant-poste, ${s.moon} (lune de ${p.name})` : `avant-poste, ${p.name}`;
     return `${p.name} ${s.where}`;
   }
-  const lieuCourt = s => (s.where === "passerelle" ? "saut" : s.where === "orbite" ? "orbite" : s.where);
+  const lieuCourt = s => (s.where === "passerelle" ? "saut" : s.where === "orbite" ? "orbite" : s.where === "sol" ? (s.moon || "sol") : s.where);
 
   // ---- État ----
   function etatVide() {
-    return { start: null, prio: PRIO_DEFAUT, quests: [{ id: 1, sel: {} }] };
+    return { start: null, prio: PRIO_DEFAUT, avantPostes: false, quests: [{ id: 1, sel: {} }] };
   }
+  // Un avant-poste est-il choisi (départ ou quête) ? Tant que oui, les avant-postes restent affichés.
+  const solUtilise = e => estSol(e.start) || e.quests.some(q => Object.keys(q.sel).some(estSol));
   function charger() {
     try {
       const e = JSON.parse(localStorage.getItem(STOCKAGE));
@@ -58,6 +62,7 @@
       if (!e.quests.length) e.quests = [{ id: 1, sel: {} }];
       if (!stParId.has(e.start)) e.start = null;
       if (!(e.prio >= 0 && e.prio < PRIO.length)) e.prio = PRIO_DEFAUT;
+      e.avantPostes = e.avantPostes === true || solUtilise(e);
       return e;
     } catch (_) {
       return etatVide();
@@ -103,11 +108,13 @@
     }
     c.append(ent);
     for (const g of GROUPES) {
+      const visibles = g.stations.filter(s => etat.avantPostes || s.where !== "sol");
+      if (!visibles.length) continue;
       c.append(el("div", { class: "groupe", text: g.titre }));
-      for (const s of g.stations) {
-        let cls = "";
-        if (type === "depart") cls = etat.start === s.id ? " s" : "";
-        else cls = quete.sel[s.id] ? " " + quete.sel[s.id] : "";
+      for (const s of visibles) {
+        let cls = s.where === "sol" ? " sol" : "";
+        if (type === "depart") cls += etat.start === s.id ? " s" : "";
+        else cls += quete.sel[s.id] ? " " + quete.sel[s.id] : "";
         const etiquette = type === "depart" ? "départ" : ({ p: "collecte", d: "livraison" })[quete.sel[s.id]] || "rien";
         c.append(el("button", { type: "button", class: "station" + cls, "data-st": s.id, title: `${s.name} (${lieu(s)}) : ${etiquette}` },
           el("span", { class: "nom", text: s.name }), el("span", { class: "lieu", text: lieuCourt(s) })));
@@ -152,9 +159,24 @@
   });
   document.getElementById("effacer").addEventListener("click", () => {
     if (!confirm("Effacer toutes les quêtes et le départ ?")) return;
-    etat = { ...etatVide(), prio: etat.prio };
+    etat = { ...etatVide(), prio: etat.prio, avantPostes: etat.avantPostes };
     miseAJour();
   });
+
+  // ---- Avant-postes affichés ou non ----
+  const caseSol = document.getElementById("avant-postes"), optionSol = document.getElementById("option-sol");
+  caseSol.addEventListener("change", () => {
+    etat.avantPostes = caseSol.checked || solUtilise(etat);
+    miseAJour();
+  });
+  function afficherOptionSol() {
+    const bloque = solUtilise(etat);
+    caseSol.checked = etat.avantPostes;
+    caseSol.disabled = bloque;
+    optionSol.classList.toggle("bloque", bloque);
+    optionSol.title = bloque ? "Des avant-postes sont choisis : retirez-les pour pouvoir les masquer."
+      : "Afficher aussi les avant-postes au sol des planètes et des lunes.";
+  }
 
   // ---- Priorité ----
   const curseur = document.getElementById("prio"), texteCurseur = document.getElementById("prio-texte");
@@ -213,7 +235,9 @@
 
   // ---- Carte ----
   const carte = document.getElementById("carte");
-  const R0 = 6, RREF = 72, RMAX = 330, DECALAGE_L12 = 24;
+  // Décalages en pixels : points L1/L2 de part et d'autre de l'orbite, lune proche (Pyro IV) à côté de sa planète,
+  // avant-postes sur un petit cercle autour de leur planète.
+  const R0 = 6, RREF = 72, RMAX = 330, DECALAGE_L12 = 24, DECALAGE_LUNE = 32, ANNEAU_SOL = 20;
   const echelle = r => RMAX * Math.log(1 + r / R0) / Math.log(1 + RREF / R0);
   function versCarte(angle, rc) {
     let a = angle;
@@ -222,18 +246,53 @@
     return { x: rc * Math.cos(a), y: -rc * Math.sin(a) };
   }
   const angleDe = o => Math.atan2(o.y, o.x);
-  const posPlanete = p => versCarte(angleDe(p), echelle(rayon(p)));
+  const unite = (x, y) => { const l = Math.hypot(x, y) || 1; return { x: x / l, y: y / l }; };
+  // Repère d'une planète sur la carte : u vers l'extérieur, t le long de l'orbite (angle croissant)
+  function repere(p) {
+    const a = angleDe(p), rc = echelle(rayon(p));
+    const A = versCarte(a, rc), B = versCarte(a + 0.01, rc);
+    return { u: unite(A.x, A.y), t: unite(B.x - A.x, B.y - A.y) };
+  }
+  function posPlanete(p) {
+    if (p.parent) { // lune trop proche de sa planète pour l'échelle de la carte : dessinée à côté
+      const q = plParId.get(p.parent), c = posPlanete(q), { t } = repere(q);
+      return { x: c.x + t.x * DECALAGE_LUNE, y: c.y + t.y * DECALAGE_LUNE };
+    }
+    return versCarte(angleDe(p), echelle(rayon(p)));
+  }
+  // Place de chaque avant-poste autour de sa planète : directions libres d'abord (pas vers L1, L2 ni la lune voisine)
+  const DECALAGE_SOL = (() => {
+    const m = new Map();
+    for (const p of PYRO.planets) {
+      const ici = ST.filter(s => s.planet === p.id);
+      const sol = ici.filter(s => s.where === "sol").sort((a, b) => a.name.localeCompare(b.name));
+      if (!sol.length) continue;
+      const { u, t } = repere(p.parent ? plParId.get(p.parent) : p);
+      const pris = new Set();
+      if (ici.some(s => s.where === "L1")) pris.add("-u");
+      if (ici.some(s => s.where === "L2")) pris.add("u");
+      if (PYRO.planets.some(q => q.parent === p.id)) pris.add("t");
+      if (p.parent) pris.add("-t");
+      const k = Math.SQRT1_2;
+      const dirs = [["t", t.x, t.y], ["-t", -t.x, -t.y], ["u", u.x, u.y], ["-u", -u.x, -u.y]].filter(d => !pris.has(d[0]))
+        .concat([[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => ["", k * (a * t.x + b * u.x), k * (a * t.y + b * u.y)]));
+      sol.forEach((s, i) => { const d = dirs[i % dirs.length]; m.set(s.id, { x: d[1] * ANNEAU_SOL, y: d[2] * ANNEAU_SOL }); });
+    }
+    return m;
+  })();
   function posStation(s) {
     const p = plParId.get(s.planet);
     if (!p) return versCarte(angleDe(s), echelle(rayon(s)));
     const rp = echelle(rayon(p));
     if (s.where === "orbite") return posPlanete(p);
+    if (s.where === "sol") { const c = posPlanete(p), d = DECALAGE_SOL.get(s.id); return { x: c.x + d.x, y: c.y + d.y }; }
     if (s.where === "L1") return versCarte(angleDe(s), rp - DECALAGE_L12);
     if (s.where === "L2") return versCarte(angleDe(s), rp + DECALAGE_L12);
     return versCarte(angleDe(s), rp);
   }
 
-  // Placement simple des étiquettes : 8 positions candidates, on garde celle qui chevauche le moins.
+  // Placement simple des étiquettes : 8 directions, près du point puis plus loin (pénalisé), on garde la position
+  // qui chevauche le moins. Les étiquettes sont posées dans l'ordre de la liste (les plus importantes d'abord).
   function placerEtiquettes(items, obstacles) {
     const places = [];
     const boite = (x, y, w, h, ancre) => {
@@ -246,12 +305,12 @@
       const w = it.texte.length * it.taille * (it.gras ? 0.6 : 0.56), h = it.taille;
       const ux = it.x / (Math.hypot(it.x, it.y) || 1), uy = it.y / (Math.hypot(it.x, it.y) || 1);
       let meilleur = null;
-      for (let k = 0; k < 8; k++) {
-        const a = k * Math.PI / 4, dx = Math.cos(a), dy = Math.sin(a);
+      for (let k = 0; k < 16; k++) {
+        const a = (k % 8) * Math.PI / 4, dx = Math.cos(a), dy = Math.sin(a), loin = k >= 8 ? 2.2 : 1;
         const ancre = dx > 0.38 ? "start" : dx < -0.38 ? "end" : "middle";
-        const tx = it.x + dx * it.ecart, ty = it.y + dy * it.ecart + (dy > 0.38 ? h * 0.75 : dy < -0.38 ? 0 : h * 0.35);
+        const tx = it.x + dx * it.ecart * loin, ty = it.y + dy * it.ecart * loin + (dy > 0.38 ? h * 0.75 : dy < -0.38 ? 0 : h * 0.35);
         const b = boite(tx, ty, w, h, ancre);
-        let score = 0;
+        let score = loin > 1 ? 40 : 0;
         for (const p of places) score += recouvre(b, p);
         for (const o of obstacles) if (o !== it.obstacle) score += recouvre(b, o) * 2;
         score += Math.max(0, b.x1 - LIM, -LIM - b.x0, b.y1 - LIM, -LIM - b.y0) * 50;
@@ -281,12 +340,13 @@
     const ptObstacle = (x, y, r) => { const o = { x0: x - r, y0: y - r, x1: x + r, y1: y + r }; obstacles.push(o); return o; };
     ptObstacle(0, 0, 9);
     for (const p of PYRO.planets) {
-      gOrb.append(sv("circle", { class: "orbite", cx: 0, cy: 0, r: echelle(rayon(p)).toFixed(1) }));
+      if (!p.parent) gOrb.append(sv("circle", { class: "orbite", cx: 0, cy: 0, r: echelle(rayon(p)).toFixed(1) }));
     }
     const planetesPos = PYRO.planets.map(p => ({ p, ...posPlanete(p) }));
-    for (const { p, x, y } of planetesPos) {
-      const r = p.id === "pyro5" ? 8 : 5.5;
-      gPts.append(sv("circle", { class: "planete", cx: x.toFixed(1), cy: y.toFixed(1), r }));
+    for (const pp of planetesPos) {
+      const r = pp.p.id === "pyro5" ? 8 : pp.p.parent ? 4.5 : 5.5;
+      gPts.append(sv("circle", { class: "planete", cx: pp.x.toFixed(1), cy: pp.y.toFixed(1), r }));
+      pp.obstacle = ptObstacle(pp.x, pp.y, r);
     }
 
     // Stations
@@ -300,14 +360,15 @@
     for (const s of ST) {
       const { x, y } = pos.get(s.id);
       const utile = etapesPar.has(s.id) || s.id === etat.start;
+      if (s.where === "sol" && !utile) continue; // avant-postes : seulement ceux de l'itinéraire
       gPts.append(sv("circle", { class: "st-pt" + (utile ? " utile" : ""), cx: x.toFixed(1), cy: y.toFixed(1), r: 4 }));
       if (s.id === etat.start) gPts.append(sv("circle", { class: "depart-anneau", cx: x.toFixed(1), cy: y.toFixed(1), r: 13 }));
       const o = ptObstacle(x, y, etapesPar.has(s.id) ? 10 : 5);
       (utile ? itemsUtiles : itemsAutres).push({ x, y, texte: s.name, taille: 12.5, gras: utile, ecart: utile ? 14 : 9, cls: "nom-st" + (utile ? " utile" : ""), obstacle: o });
     }
-    const itemsPlanetes = planetesPos.map(({ p, x, y }) => ({ x, y, texte: p.name, taille: 12, ecart: 10, cls: "nom-planete" }));
+    const itemsPlanetes = planetesPos.map(({ p, x, y, obstacle }) => ({ x, y, texte: p.name, taille: 12, ecart: 10, cls: "nom-planete", obstacle }));
     itemsPlanetes.push({ x: 0, y: 0, texte: "Pyro", taille: 12, ecart: 11, cls: "nom-planete" });
-    const tous = [...itemsUtiles, ...itemsAutres, ...itemsPlanetes];
+    const tous = [...itemsUtiles, ...itemsPlanetes, ...itemsAutres];
     placerEtiquettes(tous, obstacles);
     for (const it of tous) {
       gTxt.append(sv("text", { class: it.cls, x: it.pose.tx.toFixed(1), y: it.pose.ty.toFixed(1), "text-anchor": it.pose.ancre }, it.texte));
@@ -321,7 +382,7 @@
       for (let i = 1; i < points.length; i++) {
         const a = points[i - 1], b = points[i];
         const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy);
-        if (L < 1) continue;
+        if (L < 30) continue; // lieux voisins sur la carte (même planète) : les numéros suffisent
         const ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
         const courbe = Math.min(0.18 * L, 40);
         const cx = (a.x + b.x) / 2 + nx * courbe, cy = (a.y + b.y) / 2 + ny * courbe;
@@ -346,6 +407,7 @@
   // ---- Mise à jour générale ----
   function miseAJour() {
     sauver();
+    afficherOptionSol();
     curseur.value = etat.prio;
     texteCurseur.textContent = texteprio();
     afficherColonnes();

@@ -48,6 +48,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--bleu-clair)
 .priorite input { width: 180px; accent-color: var(--route); }
 .priorite output { min-width: 16em; font-size: 13px; }
 
+.option { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; user-select: none; }
+.option input { margin: 0; width: 16px; height: 16px; accent-color: var(--route); cursor: inherit; }
+.option.bloque { color: var(--discret); cursor: default; }
+
 .aide { color: var(--discret); font-size: 13px; margin: 10px 0; }
 
 .pastille {
@@ -96,6 +100,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--bleu-clair)
   white-space: nowrap;
 }
 .station .nom { overflow: hidden; text-overflow: ellipsis; }
+.station.sol { font-size: 12px; height: 22px; margin: 1px 0; padding: 2px 7px 2px 15px; color: #c9d1d9; }
 .station .lieu { font-size: 11px; color: var(--discret); }
 .station:hover { background: #21262d; }
 .station.p { background: var(--vert); color: #fff; }
